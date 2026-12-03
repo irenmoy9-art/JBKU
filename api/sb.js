@@ -46,6 +46,26 @@ const isFilter = (v) => /^(eq|in)\./.test(v || '');
 // Data ini memang publik; tetap dibatasi pembatas laju per IP. Tanpa ini, setiap pengunjung baru
 // (atau yang IP-nya berganti di jaringan seluler) harus menghitung proof-of-work dulu sebelum
 // stok tampil — inilah penyebab toko "nunggu 10 detikan".
+// Kolom ringan "m" (lihat jbku-fix-database.sql): isi data stok TANPA foto. Membaca stok dari kolom ini
+// jauh lebih cepat karena Postgres tidak perlu membongkar foto base64 di setiap baris.
+// Bila kolom belum dibuat, server otomatis kembali memakai kolom "data" seperti biasa.
+let metaOk = null;
+const HEAVY = /^(img|u|avatar|ats)$/;
+function toMeta(qs) {
+  const out = new URLSearchParams(); let ch = false;
+  for (const [k, v] of qs.entries()) {
+    if (k === 'select') {
+      const parts = v.split(','), heavy = parts.some((x) => x === 'data' || x.endsWith(':data') || /data->>?([\w-]+)/.test(x) && HEAVY.test(/data->>?([\w-]+)/.exec(x)[1]));
+      if (!heavy && v.includes('data->')) { out.append(k, v.replace(/data->/g, 'm->')); ch = true; continue; }
+    } else if (PATH_RE.test(k)) {
+      const top = /^data->>?([\w-]+)/.exec(k)[1];
+      if (!HEAVY.test(top)) { out.append('m' + k.slice(4), v); ch = true; continue; }
+    }
+    out.append(k, v);
+  }
+  return ch ? out : null;
+}
+
 function publicRead(method, qs) {
   if (method !== 'GET' && method !== 'HEAD') return false;
   const kinds = kindsOf(qs);
@@ -219,7 +239,17 @@ async function rows(req, qs, ch) {
       }
     }
 
-    const r = await db('jb_rows?' + qs.toString(), { method, headers: fwd() });
+    let r = null;
+    const mq = metaOk !== false && kinds.every((k) => k === 'shop' || k === 'shopinfo') ? toMeta(qs) : null;
+    if (mq) {
+      r = await db('jb_rows?' + mq.toString(), { method, headers: fwd() });
+      if (r.status === 400) {
+        let code = '';
+        try { code = (await r.clone().json()).code || ''; } catch (e) {}
+        if (code === '42703' || code === 'PGRST204' || code === 'PGRST100') { metaOk = false; r = null; }
+      } else if (r.ok) metaOk = true;
+    }
+    if (!r) r = await db('jb_rows?' + qs.toString(), { method, headers: fwd() });
     if (!scrub || method === 'HEAD' || !r.ok) return back(r);
     let list;
     try { list = await r.json(); } catch (e) { return back(r, '[]'); }
