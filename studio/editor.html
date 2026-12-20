@@ -1,0 +1,185 @@
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>JB KU • Studio Logo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101115;color:#f6f6fa;font:14px Arial,sans-serif;--a:#c1fa64;--line:#303138;color-scheme:dark}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;background:#24252d;padding:10px;min-width:0}button{cursor:pointer;font-weight:600;font-size:13px}button:hover{border-color:var(--a)}button.on,.go{background:var(--a);color:#11151a;border-color:transparent}button:disabled{opacity:.35}header,nav,.line,footer,.brand{display:flex;align-items:center;gap:8px}header{height:68px;padding:0 20px;border-bottom:1px solid var(--line);justify-content:space-between}header,aside,section{background:#18191f}.brand{font:700 19px F7,Arial;letter-spacing:-.8px}.mark{color:#101115;background:var(--a);padding:5px 9px;font:bold italic 21px Arial;transform:skew(-9deg);border-radius:7px}.tag{font:bold 10px Arial;letter-spacing:1px;color:var(--a);border:1px solid #53663a;padding:5px;border-radius:5px}main{display:grid;grid-template-columns:268px 1fr 303px;height:calc(100dvh - 68px)}aside,section{padding:18px;overflow:auto;scrollbar-width:thin;scrollbar-color:#44454c transparent}aside{border-right:1px solid var(--line)}section{border-left:1px solid var(--line)}article{background:radial-gradient(#2a2b33 .9px,transparent 1px) 0 0/16px 16px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;min-width:0}#art{width:min(89%,calc(100dvh - 195px));aspect-ratio:1;touch-action:none;cursor:grab;background:repeating-conic-gradient(#383840 0 25%,#303038 0 50%) 0/26px 26px;box-shadow:0 12px 42px #0006}#art:active{cursor:grabbing}h2{font:18px F7,Arial;margin:0 0 15px}small,.hint,label{color:#b6b6c2;font-size:12px}h3{font:bold 11px Arial;color:#aaaebd;letter-spacing:1.4px;text-transform:uppercase;margin:22px 0 10px}#grid,.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tiles{grid-template-columns:repeat(3,1fr);gap:6px}#grid button,.tiles button{overflow:hidden;padding:0;font:12px Arial}button canvas{display:block;width:100%}#grid span{display:block;padding:7px 1px}.selected{outline:2px solid var(--a);outline-offset:1px}nav{flex-wrap:wrap;gap:5px}nav button{font-size:12px;padding:9px}label{display:flex;align-items:center;justify-content:space-between;margin:12px 0;gap:6px}input[type=range]{width:52%;padding:0;accent-color:var(--a)}input[type=color]{width:57px;height:33px;padding:2px}input[type=text],select{width:100%}select{max-width:63%}footer{justify-content:center}footer button{font-size:18px;padding:5px 12px}#mobile{display:none}dialog{border:1px solid #444;background:#191b22;border-radius:16px;width:min(370px,94vw);padding:20px}dialog::backdrop{background:#000a}dialog button{width:100%;margin:4px 0}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:10px;background:#fff;color:#161616;border-radius:8px;z-index:9}#notice:empty{display:none}.wide{width:100%;margin:5px 0}.line>button{white-space:nowrap}#status{font-size:12px;color:#bbb}
+@media(max-width:980px){main{grid-template-columns:200px 1fr 254px}aside,section{padding:12px}}
+@media(max-width:760px){header{height:54px;padding:6px;gap:4px}.brand b,.tag,.desk{display:none}header button{padding:9px 7px;font-size:12px}.line{gap:4px}.mark{font-size:16px;padding:5px}main{height:calc(100dvh - 54px);display:flex;flex-direction:column}article{order:-2;gap:6px;padding:9px 0}#art{width:min(90vw,39dvh)}#mobile{display:flex;order:-1;justify-content:center;padding:6px;background:#18191f;border-block:1px solid var(--line)}#mobile button{flex:1}aside,section{display:none;border:none;flex:1}main.presets aside,main.edit section{display:block}#grid{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(4,1fr)}h2{font-size:16px;margin:0 0 9px}nav button{padding:8px}h3{margin:14px 0 9px}}
+</style>
+<header><div class=brand><i class=mark>JB</i><b>Studio Logo</b><span class=tag>VVIP+</span></div><div class=line><button id=mas>Maskot</button><button id=typ>Logo Teks</button></div><div class=line><button id=project>Proyek</button><button class=go id=exportBtn>Ekspor ↓</button><button id=exitBtn title=Keluar>×</button></div></header>
+<main class=edit><aside><h2 id=listTitle></h2><div id=grid></div></aside>
+<article><div class=desk id=status></div><canvas id=art width=1100 height=1100></canvas><footer><button id=undo title=Urungkan>↶</button><button id=redo title=Ulangi>↷</button><select id=active aria-label="Layer aktif"></select><button id=random title="Acak desain">⚄</button></footer></article>
+<div id=mobile><button id=showList>Template</button><button id=showEdit>Editor</button></div>
+<section><h2 id=panelTitle></h2><nav></nav><div id=panel></div></section></main>
+<dialog id=dlg></dialog><input hidden type=file id=upload accept="image/png,image/jpeg,image/webp"><input hidden type=file id=read accept=".json"><div id=notice></div>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),by=id=>document.getElementById(id),canvas=by('art'),preview=false;
+if(!preview&&(parent===window||!parent.JBLogoAccess?.())){document.body.replaceChildren('Fitur khusus VVIP+');throw Error('VVIP+')}
+const names='Kuro Riku Jin Aki Ren Sora Kai Yuki Haru Tora Nao Ken Rai Zen Eiji Hiro Rei Shiro Ryo Yuta Jo Kyo Kaito Sho Daiki Akio Taki Arata Yori Kei'.split(' '),
+styles='Frost Orbit Rush Blade Volt Tag Royal Pixel Bounce Drift Aura Metro Flux'.split(' '),
+pal=['9962ff 4625ac ff66bd','15cef8 0032a4 65fafa','ff5c45 871739 ffb634','b3fa37 165043 66f8cf','ffba50 7a3124 ffe6af','fb66b0 82146c 7af1ff','6593ff 142764 3addff','f7f6ee 393943 ffa345'].map(x=>x.split(' ').map(c=>'#'+c)),
+fonts=['Oswald','Nunito','Bebas Neue','Barlow','Poppins','Caveat','Playfair','Space Grotesk','Bangers','Lilita One','Black Ops','Wet Paint','Racing','Lucky','Titan','Marker','Russo','Orbitron','Ultra','Cinzel'],layers={actor:'Maskot',word:'Teks',pic:'Gambar',fx:'Overlay'},assets={},historyBack=[],future=[],cache=new Map();
+let s,tab,layer,stamp,timer;
+const img=src=>new Promise((res,rej)=>{let a=new Image;a.onload=()=>res(a);a.onerror=rej;a.src=src}),rnd=n=>Math.floor(Math.random()*n),arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)),tr=()=>({x:0,y:0,z:100,r:0});
+function design(m,i){
+let a=m?i%13:Math.floor(i/4),p=m?i%8:([1,0,6,7,3,5,4,6,2,1,0,7,3][a]+i%4*3)%8,[c,b,k]=pal[p],v=m?0:i%4;
+return {m,i,actor:tr(),word:tr(),pic:tr(),fx:tr(),order:m?['pic','actor','word','fx']:['pic','word','fx'],src:'',hair:i%12,shirt:(i*5+Math.floor(i/12))%12,hue:0,tint:0,hairColor:'#b383ff',shirtColor:'#459cff',hairMix:0,shirtMix:0,flip:false,hairY:0,hairSize:100,skin:['#ffdac1','#eeb68b','#ffd4be','#bc795c','#834e40'][i%5],eye:c,eyes:i%5,mouth:i%5,face:i%3,acc:i%6,mask:i%4===3?i%5+1:0,head:i%7,detail:k,
+visible:true,text:m?names[i].toUpperCase():['FROST','WAVE','RUSH','BLAZE','VOLT','Riot','Royale','PIXEL','POP!','DRIFT','AURA','METRO','FLUX'][a],style:a,font:[[9,13,0,14],[14,9,1,11],[0,3,2,8],[12,8,16,17],[10,16,12,17],[15,11,5,8],[6,19,18,6],[17,10,16,7],[13,14,1,9],[12,4,16,13],[17,7,1,4],[2,0,3,8],[8,11,10,15]][a][v],fill:a===1?'#92ffff':'#ffffff',end:a===1&&v===0?'#02bcff':a===0&&v===0?(m?'#855aff':'#02bdff'):c,edge:!m&&i===0?'#007ca8':a===1?'#34d8ff':'#11122e',rim:a===1?'#a3faff':'#ffffff',thick:[16,5,15,0,14,9,1,4,16,11,3,12,7][a],shadow:14,depth:[17,0,22,0,11,7,0,8,19,12,0,13,8][a],glow:[0,35,0,0,5,0,8,0,0,0,32,0,12][a],arc:[12,32,8,-18,0,15,0,0,26,0,0,-8,20][a]+v*3,skew:[9,0,14,20,10,13,0,0,0,17,0,8,14][a]+v*2,space:0,wave:v===2?15:0,grad:a!==3&&a!==11,split:a===2||a===4,shine:a===0||a===1||a===8,background:!m&&a===3?'#0b0b0c':!m&&a===1?'#103569':c,dark:a===1?'#030619':b,motif:a===3||a===1?9:!m&&i===0?5:i%10,accent:k,overlay:!m&&[1,3].includes(a)?6:!m&&i===0?2:i%6,opacity:75,clear:false,flat:!m&&a===3};
+}
+function surface(n){let t=document.createElement('canvas');t.width=t.height=n;return t}
+let g;
+function path(d,f,l,w=5){let p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(l&&w){g.strokeStyle=l;g.lineWidth=w;g.stroke(p)}}
+function oval(x,y,r,h,f,l,w=4){g.beginPath();g.ellipse(x,y,r,h,0,0,7);g.fillStyle=f;g.fill();if(l){g.lineWidth=w;g.strokeStyle=l;g.stroke()}}
+function grad(y,h,...cols){let a=g.createLinearGradient(0,y,0,h);cols.forEach((c,i)=>a.addColorStop(i/(cols.length-1),c));return a}
+function star(x,y,z,c){g.save();g.translate(x,y);g.scale(z,z);path('M0 -1 Q.08 -.1 .78 0 Q.08 .1 0 1 Q-.08 .1 -.78 0 Q-.08 -.1 0 -1',c);g.restore()}
+function bg(o){
+if(o.clear)return;g.fillStyle=o.flat?o.background:grad(0,1000,o.background,o.dark);g.fillRect(0,0,1000,1000);
+g.save();g.translate(500,500);g.rotate(-.18);g.globalAlpha=.23;let c=o.accent;g.fillStyle=c;
+switch(o.motif){
+case 0:case 1:for(let i=0;i<28;i++){g.rotate(Math.PI/14);path(o.motif?'M0 0L-100 -900H-50Z':'M0 0Q50 -340 -172 -820L-58 -820Q120 -320 0 0',c)}break;
+case 2:for(let i=-660;i<660;i+=76){g.fillRect(i,-720,3,1440);g.fillRect(-720,i,1440,3)}break;
+case 3:for(let r=70;r<830;r+=65)oval(0,0,r,r,'transparent',c,23);break;
+case 4:for(let y=-700;y<700;y+=115)for(let x=-700;x<700;x+=230)g.fillRect(x+(y%230?115:0),y,115,115);break;
+case 5:case 6:for(let i=-800;i<800;i+=95){g.save();g.translate(0,i);path(o.motif===5?'M-800 0 Q-400 -200 0 0T800 0': 'M-800 0L-200 -90L-280 -12L800 -120',null,c,32);g.restore()}break;
+case 7:for(let i=-800;i<800;i+=58)g.fillRect(-710,i,1420,17);break;
+case 8:for(let x=-660;x<660;x+=35)for(let y=-660;y<660;y+=35)oval(x,y,10,10,c);break;
+}g.restore()}
+function overlay(o){
+g.save();g.globalAlpha*=o.opacity/100;
+if([0,1].includes(o.overlay))for(let x=10;x<1000;x+=25)for(let y=10;y<1000;y+=25){let r=(Math.hypot(x-500,y-500)-395)*.036;if(r>0)oval(x,y,r,r,'#fff6')}
+if([0,2].includes(o.overlay))for(let i=0;i<29;i++)star((i*327+120)%1000,(i*119+70)%1000,i%4?11:31,'white');
+if(o.overlay===3)for(let y=0;y<1000;y+=8){g.fillStyle='#0004';g.fillRect(0,y,3e3,3)}
+if(o.overlay===4)for(let i=0;i<35;i++){g.save();g.translate(500,500);g.rotate(i*2.4);path('M0 -670L12 -320L20 -680','#fff6');g.restore()}
+if(o.overlay===5){let a=g.createRadialGradient(500,500,300,500,500,740);a.addColorStop(0,'transparent');a.addColorStop(1,'#000e');g.fillStyle=a;g.fillRect(0,0,1000,1000)}
+g.restore()}
+const ink='#23192f',hairBox=[[20,43,333,249],[379,21,338,265],[745,41,328,241],[1107,57,315,240],[17,389,337,258],[386,381,327,259],[746,396,314,243],[1104,378,328,300],[21,764,315,236],[382,725,326,275],[742,748,326,262],[1104,752,329,296]],shirtBox=[[39,96,322,249],[387,91,324,254],[741,89,312,256],[1079,111,337,234],[30,421,335,261],[385,422,332,260],[737,427,324,255],[1083,427,327,255],[41,763,317,260],[388,762,322,261],[732,752,330,271],[1089,761,320,261]];
+function sprite(type,i,x,y,w,h,hue,flip,o){
+let [a,b,c,d]=(type==='hair'?hairBox:shirtBox)[i];g.save();g.translate(x,y);if(flip)g.scale(-1,1);if(hue)g.filter='hue-rotate('+hue+'deg)';if(o&&o[type+'Mix']){let t=surface(c+10);t.height=d+10;let ctx=t.getContext('2d');ctx.drawImage(assets[type],5-a,5-b);ctx.globalCompositeOperation='source-atop';ctx.fillStyle=o[type+'Color'];ctx.globalAlpha=o[type+'Mix']/100;ctx.fillRect(0,0,t.width,t.height);g.drawImage(t,-w/2,0,w,h)}else g.drawImage(assets[type],a-5,b-5,c+10,d+10,-w/2,0,w,h);g.restore()}
+function actor(o){
+let skin=o.skin,k=o.detail,shade='#a9285066',e=o.eyes%5,m=o.mouth%5,h=o.head;
+path('M428 499L425 603L350 655L500 797L650 655L575 603L572 499Z',skin,ink,9);
+path('M426 521L575 517V607L428 644Z',shade);
+sprite('shirt',o.shirt,500,584,664,511,o.tint,o.shirtFlip,o);
+if(h===1||h===4){path('M256 414Q234 40 500 48Q766 40 744 414',null,ink,45);for(let x of [254,746]){oval(x,422,54,84,k,ink,12);oval(x,422,32,61,ink)}}
+g.save();g.translate(500,400);g.scale([1,.94,1.05][o.face],1);g.translate(-500,-400);
+for(let x of [303,697]){oval(x,443,47,55,skin,ink,9);oval(x,447,24,29,shade)}
+path('M286 335Q289 145 500 145Q711 145 714 335L697 469Q690 523 518 585Q500 591 482 585Q310 523 303 469Z',skin,ink,11);
+path('M295 337L700 311L685 427L612 377L536 411L455 358L313 425Z',shade);
+for(let a of [-1,1]){
+g.save();g.translate(500+101*a,427);g.scale(a,1);
+oval(25,50,49,19,'#fe607739');
+for(let j=0;j<3;j++)path('M'+(10+j*14)+' 56'+'l8 -15',null,'#dc55799e',3);
+path('M-45 -54 Q10 -86 59 -63',null,ink,12);
+if(e===3||e===2&&a===1)path('M-54 9Q7 -38 60 4',null,ink,12);
+else{
+g.save();g.scale(1,[1,.76,1,1,1.09][e]);let d=e===1?'M-60 -9L61 -41Q62 45 -28 30Z':'M-62 1Q-20 -70 62 -23Q54 45 -13 36Q-47 34 -62 1';
+path(d,'#fff7fa','#ae4258',5);g.save();g.clip(new Path2D(d));oval(-3,-2,36,40,grad(-36,38,ink,o.eye,'#ffe3ff'),ink,5);oval(-4,-6,17,25,ink);oval(-14,-14,11,11,'white');oval(12,16,6,6,'#fff');g.restore();
+path(e===1?'M-61 -9L68 -44L56 -29Z':'M-65 6Q-32 -66 56 -36L79 -40L56 -16Q-21 -52 -65 6',ink,ink,4);g.restore()}
+g.restore()}
+path('M500 462L490 476L507 477',shade);
+path(['M483 519Q500 498 517 519Q515 546 488 538Z','M467 517Q499 540 533 510','M461 511L538 508Q508 565 461 511','M480 523L520 523','M469 518Q505 487 531 521'][m],m===2?'white':m===0?ink:null,ink,6);
+if(!m)oval(501,532,10,4,'#ff8294');
+if(o.acc===1||o.acc===2){for(let x of [398,602])oval(x,426,81,66,o.acc===2?'#181634ed':'#bceaff26',ink,10);path('M480 421Q500 410 520 421M317 410L285 396M683 410L715 396',null,ink,10)}
+if(o.acc===3||o.acc===5)for(let x of [281,719]){oval(x,489,12,12,k,ink);path('M'+x+' 500v48m-14 -26h28',null,k,9)}
+if(o.acc===4)path('M597 379L582 449L620 481',null,'#b63859',6);
+if(o.mask){let n=o.mask;path('M308 460L385 488L500 456L615 488L692 460L658 532L516 602H484L342 532Z',n===2?k:ink,ink,7);
+for(let a of [-1,1]){g.save();g.translate(500,500);g.scale(a,1);path(['','M12 65L126 12M53 64L130 26','M0 -25L108 6L0 70','M7 48L28 16L47 38L69 9L85 21L107 0','M0 28L94 8L54 39Z','M18 41L83 12M27 49L89 21'][n],n===4?k:null,n===2?ink:k,7);g.restore()}}
+g.restore();
+let hh=[398,410,385,425,408,404,393,465,414,411,391,466][o.hair];
+sprite('hair',o.hair,500,439-hh+o.hairY,592*o.hairSize/100,hh,o.hue,o.flip,o);
+if(h===2||h===4){for(let a of [-1,1]){g.save();g.translate(500,0);g.scale(a,1);path('M123 126Q191 134 223 48Q256 156 165 191Z',k,ink,10);g.restore()}}
+if(h===3)path('M367 167L340 53L438 112L500 25L562 112L660 53L633 167Z',k,ink,9);
+if(h===5){path('M241 282Q250 50 502 50Q748 50 759 282Z',k,ink,9);path('M241 226Q510 184 759 226L773 301Q510 264 227 301Z',k,ink,9)}
+if(h===6){path('M631 258l70 -39m-57 60l70 -40',null,k,13);star(655,245,31,'white')}
+}
+function lettering(o){
+if(!o.text||!o.visible)return;
+let chars=Array.from(o.text),n=chars.length,a=o.style;
+g.save();g.translate(500,o.m?816:500);g.font='210px F'+o.font+',sans-serif';g.textBaseline='alphabetic';g.textAlign='center';
+let widths=chars.map(t=>g.measureText(t).width+o.space),total=widths.reduce((a,b)=>a+b,0),scale=Math.min(1.75,788/Math.max(total,1));
+g.scale(scale*(o.m?.9:1),Math.min(o.m?.94:1.56,scale*1.5));g.transform(1,0,-o.skew/100,1,0,0);
+let fill=o.grad?grad(-76,68,o.fill,o.end):o.fill;if(o.grad&&o.shine)fill=grad(-80,80,o.fill,o.end,o.end,o.fill);
+function pass(c,w=0,y=0){let x=-total/2;chars.forEach((ch,i)=>{let u=n===1?0:i/(n-1)*2-1;
+g.save();g.translate(x+widths[i]/2,77+y+o.arc*(u*u-.45)+Math.sin(i*1.8)*o.wave);g.rotate(.002*o.arc*u);
+if(a===3&&(i===0||i===n-1))g.scale(1,1.17);if(a===1)g.scale(1,1+.1*Math.cos(i*2));if(a===1||a===8)g.rotate(Math.sin(i*5)*.105);
+let color=c|| (o.split?(i>=Math.ceil(n/2)?o.end:o.fill):fill);
+if(w){g.strokeStyle=color;g.lineWidth=w;g.strokeText(ch,0,0)}else{g.fillStyle=color;g.fillText(ch,0,0)}g.restore();x+=widths[i]})}
+let t=o.thick,bold=[0,1,4,8,9].includes(a)?9:2;g.shadowColor=o.glow?o.end:'#050318aa';g.shadowBlur=(o.glow||o.shadow)*g.canvas.width/1000;g.shadowOffsetY=o.glow?0:o.shadow*g.canvas.width/1000;
+if(t||o.glow||o.shadow)pass(t?o.rim:o.fill,t*2+bold,o.depth);g.shadowBlur=g.shadowOffsetY=0;
+if(t)for(let i=o.depth;i>=0;i-=2)pass(o.rim,t*2+bold,i);
+if(t||o.depth)for(let i=o.depth;i>=0;i-=2)pass(o.edge,t*1.45+bold,i);
+pass(null,bold);pass(null);
+if(o.shine){g.save();g.clip(new Path2D('M-3000 -130H3000V-17 Q0 -55 -3000 3Z'));pass('#ffffff70');g.restore()}
+g.restore()}
+function render(t,o,only){
+g=t.getContext('2d');g.setTransform(t.width/1000,0,0,t.width/1000,0,0);g.clearRect(0,0,1000,1000);g.lineJoin=g.lineCap='round';g.imageSmoothingQuality='high';
+if(only==='hair'||only==='shirt'){sprite(only,o[only],500,105,940,770,only==='hair'?o.hue:o.tint,false);return}
+if(only==='head'){actor(o);return}if(only==='face'){g.save();g.translate(-300,-165);g.scale(1.6,1.6);actor(o);g.restore();return}
+bg(o);for(let l of o.order){let v=o[l],y=l==='word'&&o.m?816:500;g.save();g.translate(500+v.x,y+v.y);g.rotate(v.r*Math.PI/180);g.scale(v.z/100,v.z/100);g.translate(-500,-y);
+if(l==='actor')actor(o);if(l==='word')lettering(o);if(l==='fx')overlay(o);if(l==='pic'&&cache.has(o.src)){let im=cache.get(o.src),k=900/Math.max(im.width,im.height);g.drawImage(im,500-im.width*k/2,500-im.height*k/2,im.width*k,im.height*k)}
+g.restore()}}
+const controls=by('panel'),grid=by('grid'),dlg=by('dlg'),active=by('active');
+function notice(t){by('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>by('notice').textContent='',2600)}
+function save(){historyBack.push(structuredClone(s));if(historyBack.length>40)historyBack.shift();future.length=0}
+function paint(){render(canvas,s);by('undo').disabled=!historyBack.length;by('redo').disabled=!future.length}
+function change(fn){save();fn();ui()}
+function mobile(edit){$('main').className=edit?'edit':'presets';by('showList').className=edit?'':'on';by('showEdit').className=edit?'on':''}
+function setMode(m,i=0){s=design(m,i);layer=m?'actor':'word';tab=m?'Rambut':'Teks';mobile(true);ui()}
+function gallery(){
+by('listTitle').textContent=s.m?'30 maskot':'52 logo teks';
+grid.replaceChildren();arr(s.m?30:52,i=>{let b=document.createElement('button'),t=surface(194),o=design(s.m,i);b.append(t);let label=document.createElement('span');label.textContent=s.m?names[i]:styles[o.style]+' 0'+(i%4+1);b.append(label);grid.append(b);render(t,o);b.onclick=()=>{save();let old=s;setMode(s.m,i);if(old.text!==design(old.m,old.i).text)s.text=old.text;if(old.src)s.src=old.src;s.visible=old.visible;ui()}})}
+function ui(){
+if(stamp!==s.m){stamp=s.m;gallery()}
+Array.from(grid.children).forEach((b,i)=>b.className=s.i===i?'selected':'');
+by('mas').className=s.m?'on':'';by('typ').className=!s.m?'on':'';by('status').textContent='1 : 1    /    Geser layer aktif langsung di kanvas';
+if(!s.order.includes(layer))layer='word';
+active.innerHTML=s.order.map(k=>'<option value="'+k+'">'+layers[k]+'</option>').join('');active.value=layer;
+let tabs=s.m?['Rambut','Wajah','Baju','Aksesori','Teks','Efek','Latar','Layer']:['Teks','Efek','Latar','Layer'];
+if(!tabs.includes(tab))tab='Teks';
+by('panelTitle').textContent=s.m?'Atur maskot':'Atur logo';
+$('nav').replaceChildren();for(let name of tabs){let b=document.createElement('button');b.textContent=name;b.className=name===tab?'on':'';b.onclick=()=>{tab=name;if(['Teks','Efek'].includes(tab))layer='word';else if(tabs.indexOf(name)<4&&s.m)layer='actor';ui();$('section').scrollTop=0};$('nav').append(b)}
+controls.replaceChildren();
+function add(type,txt='',parent=controls){let el=document.createElement(type);el.textContent=txt;parent.append(el);return el}
+function title(t){add('h3',t)}
+function btn(t,fn){let b=add('button',t);b.className='wide';b.onclick=fn}
+function field(k,l,type='color',a,b,obj=s){
+let line=add('label',l),el=add(type==='select'?'select':'input','',line);if(type==='select'){a.forEach((n,i)=>el.add(new Option(n,i)))}else el.type=type;
+if(type==='range'){el.min=a;el.max=b;el.title=obj[k]}
+if(type==='checkbox')el.checked=obj[k];else el.value=obj[k];if(type==='text')el.maxLength=52;
+let dirty=false;el.oninput=()=>{if(!dirty)save();dirty=true;if((k==='hairColor'||k==='shirtColor')&&!s[k.replace('Color','Mix')])s[k.replace('Color','Mix')]=35;obj[k]=type==='checkbox'?el.checked:['range','select'].includes(type)?+el.value:el.value;el.title=obj[k];paint()};el.onchange=()=>{dirty=false;if(type==='select'||type==='checkbox'||type==='color')ui()}}
+const range=(k,l,a,b)=>field(k,l,'range',a,b),sel=(k,l,a)=>field(k,l,'select',a),check=(k,l)=>field(k,l,'checkbox');
+function tiles(k,n,mode){let box=add('div');box.className='tiles';arr(n,i=>{let b=add('button','',box),t=surface(145);b.title=k+' '+(i+1);b.append(t);render(t,{...s,[k]:i},mode);if(s[k]===i)b.className='selected';b.onclick=()=>change(()=>s[k]=i)})}
+switch(tab){
+case 'Rambut':check('visible','Tampilkan teks logo');title('Gaya rambut');tiles('hair',12,'hair');field('hairColor','Warna lapisan');range('hairMix','Campuran',0,65);range('hue','Rona rambut',0,359);range('hairY','Tinggi poni',-45,55);range('hairSize','Lebar',90,123);check('flip','Balik arah');break;
+case 'Wajah':title('Warna');field('skin','Kulit');field('eye','Iris');sel('face','Bentuk',['Oval','Ramping','Lebar']);title('Mata');tiles('eyes',5,'face');title('Ekspresi');tiles('mouth',5,'face');break;
+case 'Baju':title('Pakaian');tiles('shirt',12,'shirt');field('shirtColor','Warna lapisan');range('shirtMix','Campuran',0,65);range('tint','Rona baju',0,359);check('shirtFlip','Balik arah');break;
+case 'Aksesori':field('detail','Warna aksen');title('Kepala');tiles('head',7,'head');title('Wajah');tiles('acc',6,'face');title('Topeng');tiles('mask',6,'face');break;
+case 'Teks':title('Nama logo');field('text','','text');check('visible','Tampilkan teks');sel('font','Font',fonts);field('fill','Warna utama');field('end','Warna kedua');check('grad','Gradasi');check('split','Dua bagian');check('shine','Kilau glossy');title('Bentuk huruf');range('arc','Lengkung',-70,70);range('space','Jarak',-18,48);range('skew','Kemiringan',-35,35);range('wave','Gelombang',0,50);break;
+case 'Efek':title('Garis & volume');field('edge','Garis dalam');field('rim','Garis luar');range('thick','Ketebalan',0,35);range('depth','Ekstrusi 3D',0,48);range('shadow','Bayangan',0,60);range('glow','Neon',0,70);title('Overlay');sel('overlay','Jenis',['Komik','Halftone','Bintang','Scanline','Speed lines','Vignette','Tanpa efek']);range('opacity','Intensitas',0,100);break;
+case 'Latar':title('Latar belakang');check('clear','Transparan');check('flat','Warna solid');field('background','Warna atas');field('dark','Warna bawah');field('accent','Motif');sel('motif','Pola',['Pusaran','Sinar','Kisi','Orbit','Kotak','Ombak','Kilat','Garis','Titik','Polos']);title('Palet');pal.forEach(p=>{let b=add('button');b.className='wide';b.style.background='linear-gradient(110deg,'+p.join(',')+')';b.title=p.join(' ');b.onclick=()=>change(()=>{[s.background,s.dark,s.accent]=p;s.clear=false})});break;
+case 'Layer':title('Urutan dari depan');[...s.order].reverse().forEach(k=>{let b=add('button',layers[k]+(k==='pic'&&!s.src?' · kosong':''));b.className='wide '+(k===layer?'on':'');b.onclick=()=>{layer=k;ui()}});for(let d of [1,-1])btn(d>0?'↑ Maju satu':'↓ Mundur satu',()=>change(()=>{let i=s.order.indexOf(layer);if(s.order[i+d])[s.order[i],s.order[i+d]]=[s.order[i+d],layer]}));btn('Unggah gambar',()=>by('upload').click());if(s.src)btn('Hapus gambar',()=>change(()=>s.src=''));title(layers[layer]);for(let [k,l,a,b] of [['z','Skala',5,220],['r','Rotasi',-180,180],['x','Kiri / kanan',-900,900],['y','Atas / bawah',-900,900]])field(k,l,'range',a,b,s[layer]);btn('Reset posisi',()=>change(()=>s[layer]=tr()));break}
+paint()}
+active.onchange=()=>{layer=active.value;tab='Layer';mobile(true);ui()};
+by('showList').onclick=()=>mobile(false);by('showEdit').onclick=()=>mobile(true);
+const drafts={};for(let [id,m] of [['mas',true],['typ',false]])by(id).onclick=()=>{if(m!==s.m){save();drafts[s.m]=s;if(drafts[m]){s=drafts[m];tab=m?'Rambut':'Teks';layer=m?'actor':'word';mobile(true);ui()}else setMode(m)}};
+by('random').onclick=()=>change(()=>{let o=design(s.m,rnd(s.m?30:52));Object.assign(o,{text:s.text,src:s.src,hair:rnd(12),shirt:rnd(12),acc:rnd(6),head:rnd(7),hue:rnd(360),motif:rnd(10)});s=o});
+for(let [id,from,to] of [['undo',historyBack,future],['redo',future,historyBack]])by(id).onclick=()=>{if(from.length){to.push(s);s=from.pop();ui()}};
+let drag;
+canvas.onpointerdown=e=>{if(drag)return;canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,...{a:s[layer].x,b:s[layer].y}}};
+canvas.onpointermove=e=>{if(!drag)return;if(!drag.started){save();drag.started=true}let k=1000/canvas.clientWidth;s[layer].x=Math.round(drag.a+k*(e.clientX-drag.x));s[layer].y=Math.round(drag.b+k*(e.clientY-drag.y));paint()};
+canvas.onlostpointercapture=()=>{drag=null;ui()};
+function download(blob,name){if(!blob)return notice('Gagal ekspor. Coba ukuran lebih kecil.');let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function menu(title,items){dlg.replaceChildren();let h=document.createElement('h2');h.textContent=title;dlg.append(h);for(let [name,fn] of [...items,['Kembali',()=>{}]]){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{dlg.close();fn()};dlg.append(b)}dlg.showModal()}
+by('exportBtn').onclick=()=>menu('Ekspor PNG',[1024,2048,4096].map(n=>[n+' × '+n+' px',()=>{let t=surface(n);render(t,s);t.toBlob(b=>download(b,'JB-Logo-'+n+'.png'))}]));
+by('project').onclick=()=>menu('Proyek lokal',[['Simpan proyek (.json)',()=>download(new Blob([JSON.stringify(s)],{type:'application/json'}),'JB-Studio.json')],['Buka proyek',()=>by('read').click()],['Mulai ulang template',()=>change(()=>s=design(s.m,s.i))]]);
+by('upload').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>12000000||!/^image\/(png|jpeg|webp)$/.test(f.type))throw Error();let im=await createImageBitmap(f),t=surface(1),k=Math.min(1,1600/Math.max(im.width,im.height));t.width=Math.max(1,im.width*k);t.height=Math.max(1,im.height*k);t.getContext('2d').drawImage(im,0,0,t.width,t.height);let src=t.toDataURL('image/webp',.9);cache.set(src,t);change(()=>{s.src=src;layer='pic';s.pic=tr();s.order=s.order.filter(k=>k!=='pic').concat('pic')})}catch{notice('Pilih PNG, JPG, atau WebP hingga 12 MB')}};
+by('read').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>16000000)throw Error();let o=JSON.parse(await f.text()),d=design(!!o.m,0);if(o.order.slice().sort().join()!==d.order.sort().join()||o.order.some(k=>typeof k!=='string'))throw Error();
+for(let k of Object.keys(d)){let v=o[k];if(typeof v!==typeof d[k])throw Error();if(typeof v==='number'&&(!Number.isInteger(v)||Math.abs(v)>1000))throw Error();if(typeof v==='string'&&!['text','src'].includes(k)&&!/^#[a-f0-9]{6}$/i.test(v))throw Error()}
+for(let k in layers)for(let p in tr())if(!Number.isFinite(o[k][p])||Math.abs(o[k][p])>10000)throw Error();
+if(!Array.isArray(o.order)||o.hair<0||o.hair>11||o.shirt<0||o.shirt>11||o.i<0||o.i>=(o.m?30:52)||o.face<0||o.face>2||o.font<0||o.font>=fonts.length)throw Error();if(o.text.length>52||o.depth>48||o.thick>35||o.glow>70||o.shadow>60)throw Error();
+if(o.src){if(!/^data:image\/(webp|png);base64,/.test(o.src))throw Error();cache.set(o.src,await img(o.src))}
+render(surface(128),o);change(()=>{s=o;tab='Layer'})}catch{notice('File proyek tidak sesuai')}};
+by('exitBtn').hidden=preview;by('exitBtn').onclick=()=>menu('Sudah simpan proyek?',[['Keluar dari editor',()=>parent.JBLogoClose()]]);
+async function init(){await Promise.all([...fonts.map(async(_,i)=>{let f=new FontFace('F'+i,'url("'+resources[i]+'")');document.fonts.add(await f.load())}),...['hair','shirt'].map(async k=>assets[k]=await img(resources[k]))]);setMode(preview||location.hash!=='#text')}
+const resources={"0": "0.woff", "1": "1.woff", "2": "2.woff", "3": "3.woff", "4": "4.woff", "5": "5.woff", "6": "6.woff", "7": "7.woff", "8": "8.woff", "9": "9.woff", "10": "10.woff", "11": "11.woff", "12": "12.woff", "13": "13.woff", "14": "14.woff", "15": "15.woff", "16": "16.woff", "17": "17.woff", "18": "18.woff", "19": "19.woff", "hair": "hair.webp", "shirt": "shirt.webp"};
+init().catch(e=>{console.error(e);notice('Aset gagal dimuat. Periksa folder studio.')})
+</script></html>
